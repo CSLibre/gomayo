@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MCGS CS Toolbox — Home</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Space+Mono:wght@400;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --chalk-green: #243B30;
+    --chalk-green-deep: #16261F;
+    --chalk-cream: #F4EFE2;
+    --chalk-paper: #FBF8F0;
+    --chalk-line: #D8D0BC;
+    --ink: #20241F;
+    --pencil: #6B6354;
+    --accent: #E7A04C;
+  }
+
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:var(--chalk-cream);
+    color:var(--ink);
+    font-family:'Inter', sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+
+  body::before{
+    content:"";
+    position:fixed; inset:0;
+    background-image:
+      radial-gradient(circle at 18% 8%, rgba(255,255,255,0.5) 0, transparent 40%),
+      radial-gradient(circle at 82% 92%, rgba(0,0,0,0.04) 0, transparent 45%);
+    pointer-events:none;
+    z-index:0;
+  }
+
+  .site-header{
+    background:var(--chalk-green);
+    color:var(--chalk-cream);
+    padding:46px 24px 34px;
+    position:relative;
+    overflow:hidden;
+    border-bottom:6px solid var(--chalk-green-deep);
+  }
+  .site-header::after{
+    content:"";
+    position:absolute; left:0; right:0; bottom:0; height:6px;
+    background:repeating-linear-gradient(90deg, var(--accent) 0 26px, transparent 26px 52px);
+    opacity:0.55;
+  }
+  .header-inner{ max-width:1140px; margin:0 auto; position:relative; z-index:1; }
+  .eyebrow{
+    font-family:'Space Mono', monospace;
+    font-size:12.5px;
+    letter-spacing:0.16em;
+    text-transform:uppercase;
+    color:#C9D9C5;
+    display:flex; align-items:center; gap:10px;
+  }
+  .eyebrow .dot{width:6px;height:6px;border-radius:50%;background:var(--accent);display:inline-block;}
+  h1.title{
+    font-family:'Fraunces', serif;
+    font-weight:700;
+    font-size:clamp(34px, 5vw, 58px);
+    line-height:1.02;
+    margin:10px 0 8px;
+    letter-spacing:-0.01em;
+  }
+  .subtitle{ font-size:16px; max-width:600px; color:#D9E2D4; line-height:1.55; margin:0; }
+
+  main{ max-width:1140px; margin:0 auto; padding:48px 20px 90px; position:relative; z-index:1; }
+
+  .section-label{
+    display:flex; align-items:center; gap:14px;
+    margin-bottom:26px;
+  }
+  .section-label h2{
+    font-family:'Fraunces', serif;
+    font-size:24px;
+    font-weight:600;
+    margin:0;
+    white-space:nowrap;
+  }
+  .section-label .rule{ height:2px; background:var(--chalk-line); flex:1; }
+
+  /* ===== Card grid — designed to be extended with more cards over time ===== */
+  .tool-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fill, minmax(280px, 1fr));
+    gap:22px;
+  }
+
+  .tool-card{
+    background:var(--chalk-paper);
+    border:2px solid var(--ink);
+    border-radius:6px;
+    overflow:hidden;
+    text-decoration:none;
+    color:var(--ink);
+    display:flex;
+    flex-direction:column;
+    box-shadow:5px 5px 0 var(--card-color, #ddd);
+    transition:transform 0.15s ease, box-shadow 0.15s ease;
+    position:relative;
+  }
+  .tool-card:hover{
+    transform:translate(-2px,-2px);
+    box-shadow:7px 7px 0 var(--card-color, #ddd);
+  }
+  .tool-card:focus-visible{ outline:3px solid var(--accent); outline-offset:2px; }
+
+  .tool-card-media{
+    height:130px;
+    background:var(--card-color, #ddd);
+    display:flex; align-items:center; justify-content:center;
+    font-size:52px;
+    border-bottom:2px solid var(--ink);
+    position:relative;
+    overflow:hidden;
+  }
+  .tool-card-media img{
+    width:100%; height:100%; object-fit:cover;
+  }
+  .tool-card-badge{
+    position:absolute; top:10px; right:10px;
+    font-family:'Space Mono', monospace;
+    font-size:10px; font-weight:700; letter-spacing:0.03em;
+    background:var(--ink); color:var(--chalk-paper);
+    padding:3px 9px; border-radius:10px;
+    text-transform:uppercase;
+  }
+
+  .tool-card-body{
+    padding:18px 18px 20px;
+    flex:1;
+    display:flex;
+    flex-direction:column;
+  }
+  .tool-card-title{
+    font-family:'Fraunces', serif;
+    font-weight:600;
+    font-size:19px;
+    margin:0 0 6px;
+    line-height:1.25;
+  }
+  .tool-card-desc{
+    font-size:13.5px;
+    line-height:1.55;
+    color:var(--ink);
+    opacity:0.82;
+    margin:0 0 16px;
+    flex:1;
+  }
+  .tool-card-cta{
+    font-family:'Space Mono', monospace;
+    font-size:12px;
+    font-weight:700;
+    letter-spacing:0.03em;
+    display:inline-flex;
+    align-items:center;
+    gap:6px;
+    color:var(--ink);
+  }
+  .tool-card-cta .arrow{ transition:transform 0.15s ease; }
+  .tool-card:hover .tool-card-cta .arrow{ transform:translateX(4px); }
+
+  /* placeholder "coming soon" card style */
+  .tool-card.placeholder{
+    box-shadow:none;
+    border-style:dashed;
+    cursor:default;
+    opacity:0.6;
+  }
+  .tool-card.placeholder:hover{ transform:none; box-shadow:none; }
+  .tool-card.placeholder .tool-card-media{ font-size:38px; }
+
+  footer{
+    text-align:center; padding:30px 20px 14px;
+    font-family:'Space Mono', monospace; font-size:11.5px; color:var(--pencil);
+    position:relative; z-index:1;
+  }
+  .signature{
+    text-align:center;
+    padding:18px 20px 44px;
+    font-family:'Space Mono', monospace;
+    font-size:11px;
+    color:var(--pencil);
+    border-top:1px solid var(--chalk-line);
+    margin:0 auto;
+    max-width:480px;
+    line-height:1.7;
+    position:relative; z-index:1;
+  }
+  .signature strong{ color:var(--ink); }
+
+  @media (max-width:560px){
+    .site-header{padding:36px 18px 26px;}
+    .tool-grid{grid-template-columns:1fr;}
+  }
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="header-inner">
+    <div class="eyebrow"><span class="dot"></span> MCGS AJMER &middot; COMPUTER SCIENCE DEPARTMENT</div>
+    <h1 class="title">CS Toolbox</h1>
+    <p class="subtitle">A growing shelf of classroom-ready tools and resources built for our teachers and students. Pick a card below to open a tool.</p>
+  </div>
+</header>
+
+<main>
+  <div class="section-label"><h2>🧰 Tools</h2><div class="rule"></div></div>
+  <div class="tool-grid" id="toolGrid"></div>
+</main>
+
+<footer>new tools are added to this shelf regularly &middot; check back often</footer>
+<div class="signature">
+  &copy; MCGS, Ajmer — Computer Science Department<br>
+  Author: <strong>Prashant Kulshrestha</strong> (PGT CS)
+</div>
+
+<script>
+/* =====================================================================
+   TOOL CARDS — add new tools here as they're built.
+   Each entry supports:
+     title       (string, required)
+     description (string, required)
+     link        (string, required — relative path or URL)
+     emoji       (string, optional — shown if no image is given)
+     image       (string, optional — path/URL to a thumbnail image; overrides emoji)
+     color       (string, optional — hex card accent colour; defaults to a rotating palette)
+     badge       (string, optional — small label like "NEW" or "UPDATED")
+   To add a tool: copy a card object below, fill in the fields, done.
+   ===================================================================== */
+const TOOLS = [
+  {
+    title: "The Prompt Drawer",
+    description: "A filing cabinet of ready-to-use Canva Code prompts, sorted by subject — copy a prompt in one tap and paste it straight into Canva.",
+    link: "prompt-drawer.html",
+    emoji: "🗂️",
+    color: "#F2C879",
+    badge: "Featured"
+  },
+  // Add more tool cards below as they're built, e.g.:
+  // {
+  //   title: "Another Tool",
+  //   description: "Short description of what this tool does.",
+  //   link: "another-tool.html",
+  //   emoji: "🛠️",
+  //   image: "thumbnails/another-tool.png", // optional, overrides emoji
+  //   color: "#9FD0C7",
+  //   badge: "New"
+  // },
+];
+
+const PALETTE = ["#F2C879","#9FD0C7","#B7AEE0","#E8B4A0","#A8D08D","#E69A8D","#D9B8E0","#7FC4D8"];
+
+const grid = document.getElementById('toolGrid');
+
+TOOLS.forEach((tool, i) => {
+  const color = tool.color || PALETTE[i % PALETTE.length];
+  const card = document.createElement('a');
+  card.className = 'tool-card';
+  card.href = tool.link;
+  card.style.setProperty('--card-color', color);
+
+  const mediaInner = tool.image
+    ? `<img src="${tool.image}" alt="${tool.title}">`
+    : (tool.emoji || "🛠️");
+
+  card.innerHTML = `
+    <div class="tool-card-media">
+      ${mediaInner}
+      ${tool.badge ? `<span class="tool-card-badge">${tool.badge}</span>` : ''}
+    </div>
+    <div class="tool-card-body">
+      <h3 class="tool-card-title">${tool.title}</h3>
+      <p class="tool-card-desc">${tool.description}</p>
+      <span class="tool-card-cta">Open tool <span class="arrow">→</span></span>
+    </div>
+  `;
+  grid.appendChild(card);
+});
+/*
+// trailing placeholder card hinting more tools are coming
+const placeholder = document.createElement('div');
+placeholder.className = 'tool-card placeholder';
+placeholder.innerHTML = `
+  <div class="tool-card-media">✨</div>
+  <div class="tool-card-body">
+    <h3 class="tool-card-title">More tools coming soon</h3>
+    <p class="tool-card-desc">This shelf grows over time — new classroom tools will appear here as they're built.</p>
+  </div>
+`;
+grid.appendChild(placeholder);
+*/
+</script>
+
+</body>
+</html>
