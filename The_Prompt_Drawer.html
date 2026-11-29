@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Prompt Drawer — Canva Code Prompt Library</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Space+Mono:wght@400;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --chalk-green: #243B30;
+    --chalk-green-deep: #16261F;
+    --chalk-cream: #F4EFE2;
+    --chalk-paper: #FBF8F0;
+    --chalk-line: #D8D0BC;
+    --ink: #20241F;
+    --pencil: #6B6354;
+    --tab-shadow: rgba(20,30,24,0.18);
+  }
+
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:var(--chalk-cream);
+    color:var(--ink);
+    font-family:'Inter', sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+
+  body::before{
+    content:"";
+    position:fixed; inset:0;
+    background-image:
+      radial-gradient(circle at 18% 8%, rgba(255,255,255,0.5) 0, transparent 40%),
+      radial-gradient(circle at 82% 92%, rgba(0,0,0,0.04) 0, transparent 45%);
+    pointer-events:none;
+    z-index:0;
+  }
+
+  .site-header{
+    background:var(--chalk-green);
+    color:var(--chalk-cream);
+    padding:38px 24px 28px;
+    position:relative;
+    overflow:hidden;
+    border-bottom:6px solid var(--chalk-green-deep);
+  }
+  .site-header::after{
+    content:"";
+    position:absolute; left:0; right:0; bottom:0; height:6px;
+    background:repeating-linear-gradient(90deg, #E7A04C 0 26px, transparent 26px 52px);
+    opacity:0.55;
+  }
+  .header-inner{ max-width:1100px; margin:0 auto; position:relative; z-index:1; }
+  .eyebrow{
+    font-family:'Space Mono', monospace;
+    font-size:12.5px;
+    letter-spacing:0.16em;
+    text-transform:uppercase;
+    color:#C9D9C5;
+    display:flex; align-items:center; gap:10px;
+  }
+  .eyebrow .dot{width:6px;height:6px;border-radius:50%;background:#E7A04C;display:inline-block;}
+  h1.title{
+    font-family:'Fraunces', serif;
+    font-weight:700;
+    font-size:clamp(34px, 5vw, 56px);
+    line-height:1.02;
+    margin:10px 0 8px;
+    letter-spacing:-0.01em;
+  }
+  .subtitle{ font-size:16px; max-width:580px; color:#D9E2D4; line-height:1.55; margin:0 0 4px; }
+  .header-meta{
+    margin-top:18px; display:flex; gap:22px; flex-wrap:wrap;
+    font-family:'Space Mono', monospace; font-size:12px; color:#AEC2A8;
+  }
+  .header-meta strong{color:#F4EFE2;font-weight:700;}
+
+  /* Tab navigation — binder tabs, click to show/hide (no scrolling) */
+  nav.tabs-wrap{
+    position:sticky;
+    top:0;
+    z-index:50;
+    background:var(--chalk-cream);
+    border-bottom:2px solid var(--chalk-line);
+    padding:14px 16px 0;
+    box-shadow:0 6px 14px -10px rgba(0,0,0,0.25);
+  }
+  .tabs{
+    max-width:1100px; margin:0 auto;
+    display:flex; gap:8px; flex-wrap:wrap;
+    padding-bottom:14px;
+  }
+  .tab-btn{
+    flex:0 0 auto;
+    font-family:'Space Mono', monospace;
+    font-size:12.5px;
+    font-weight:700;
+    letter-spacing:0.02em;
+    border:2px solid var(--ink);
+    border-bottom:none;
+    background:var(--tab-color, #fff);
+    color:var(--ink);
+    padding:10px 16px 9px;
+    border-radius:8px 8px 0 0;
+    cursor:pointer;
+    white-space:nowrap;
+    transform:translateY(4px);
+    transition:transform 0.15s ease;
+    box-shadow:0 3px 0 var(--tab-shadow);
+    display:flex; align-items:center; gap:7px;
+  }
+  .tab-btn:hover{transform:translateY(1px);}
+  .tab-btn.active{
+    transform:translateY(0px);
+    box-shadow:0 0 0 transparent;
+    border-bottom:2px solid var(--chalk-cream);
+    margin-bottom:-2px;
+    padding-bottom:11px;
+  }
+  .tab-btn .count{
+    font-size:10.5px;
+    background:rgba(0,0,0,0.12);
+    border-radius:10px;
+    padding:1px 7px;
+  }
+
+  main{max-width:1100px; margin:0 auto; padding:40px 20px 100px; position:relative; z-index:1; min-height:50vh;}
+
+  /* show/hide panels — only the active one is displayed */
+  .subject-panel{ display:none; animation:fadeIn 0.25s ease; }
+  .subject-panel.active{ display:block; }
+  @keyframes fadeIn{ from{opacity:0; transform:translateY(6px);} to{opacity:1; transform:translateY(0);} }
+
+  .subject-head{
+    display:flex; align-items:baseline; gap:14px;
+    border-bottom:2px solid var(--ink);
+    padding-bottom:10px; margin-bottom:6px;
+  }
+  .subject-emoji{font-size:30px; line-height:1;}
+  .subject-head h2{ font-family:'Fraunces', serif; font-size:30px; font-weight:600; margin:0; }
+  .subject-count{ margin-left:auto; font-family:'Space Mono', monospace; font-size:12px; color:var(--pencil); align-self:center; }
+
+  .card-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fill, minmax(310px, 1fr));
+    gap:18px;
+    margin-top:22px;
+  }
+
+  .card{
+    background:var(--chalk-paper);
+    border:2px solid var(--ink);
+    border-radius:4px;
+    padding:20px 20px 18px;
+    position:relative;
+    box-shadow:5px 5px 0 var(--card-color, #ddd);
+    display:flex; flex-direction:column;
+    transition:transform 0.15s ease, box-shadow 0.15s ease;
+  }
+  .card:hover{ transform:translate(-2px,-2px); box-shadow:7px 7px 0 var(--card-color, #ddd); }
+  .card-top{ display:flex; align-items:flex-start; gap:10px; margin-bottom:10px; }
+  .card-emoji{
+    font-size:22px; flex:0 0 auto;
+    background:var(--card-color, #eee);
+    border:2px solid var(--ink); border-radius:50%;
+    width:38px;height:38px;
+    display:flex;align-items:center;justify-content:center;
+  }
+  .card-title{ font-family:'Fraunces', serif; font-weight:600; font-size:18.5px; line-height:1.25; margin:2px 0 0; }
+  .card-tags{ display:flex; flex-wrap:wrap; gap:5px; margin:8px 0 0; }
+  .card-tag{
+    font-family:'Space Mono', monospace;
+    font-size:10px;
+    letter-spacing:0.02em;
+    color:var(--pencil);
+    background:var(--chalk-cream);
+    border:1px solid var(--chalk-line);
+    padding:2px 7px;
+    border-radius:10px;
+  }
+  .card-body{
+    font-size:13.8px; line-height:1.55; color:var(--ink); opacity:0.88;
+    flex:1; margin:12px 0 16px; white-space:pre-line;
+  }
+  .copy-btn{
+    align-self:flex-start;
+    font-family:'Space Mono', monospace;
+    font-size:12.5px; font-weight:700; letter-spacing:0.02em;
+    background:var(--ink); color:var(--chalk-paper);
+    border:2px solid var(--ink);
+    padding:9px 14px; border-radius:5px; cursor:pointer;
+    display:inline-flex; align-items:center; gap:7px;
+    transition:background 0.15s ease, color 0.15s ease, transform 0.1s ease;
+  }
+  .copy-btn:hover{background:var(--chalk-paper); color:var(--ink);}
+  .copy-btn:active{transform:scale(0.97);}
+  .copy-btn.copied{ background:#3C7A52; border-color:#3C7A52; color:#fff; }
+
+  footer{
+    text-align:center; padding:30px 20px 14px;
+    font-family:'Space Mono', monospace; font-size:11.5px; color:var(--pencil);
+    position:relative; z-index:1;
+  }
+  .signature{
+    text-align:center;
+    padding:18px 20px 44px;
+    font-family:'Space Mono', monospace;
+    font-size:11px;
+    color:var(--pencil);
+    border-top:1px solid var(--chalk-line);
+    margin:0 auto;
+    max-width:480px;
+    line-height:1.7;
+    position:relative; z-index:1;
+  }
+  .signature strong{ color:var(--ink); }
+
+  @media (max-width:560px){
+    .site-header{padding:30px 18px 22px;}
+    .card-grid{grid-template-columns:1fr;}
+    .subject-head h2{font-size:24px;}
+  }
+
+  .tab-btn:focus-visible, .copy-btn:focus-visible{ outline:3px solid #E7A04C; outline-offset:2px; }
+
+  @media (prefers-reduced-motion: reduce){ *{transition:none !important;} }
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="header-inner">
+    <div class="eyebrow"><span class="dot"></span> CLASSROOM TOOLKIT &middot; CANVA CODE</div>
+    <h1 class="title">The Prompt Drawer</h1>
+    <p class="subtitle">A teacher's filing cabinet of ready-to-use Canva Code prompts — sorted by subject, written for the classroom, one tap from copied. Many prompts work across more than one subject, so you'll spot a few in multiple drawers.</p>
+    <div class="header-meta">
+      <span><strong id="promptCount">0</strong> prompts</span>
+      <span><strong id="subjectCount">0</strong> subjects</span>
+      <span>tap a tab to switch drawers, tap copy to grab</span>
+    </div>
+  </div>
+</header>
+
+<nav class="tabs-wrap">
+  <div class="tabs" id="tabs"></div>
+</nav>
+
+<main id="main"></main>
+
+<footer>filed away for next lesson prep &middot; click "copy prompt" then paste straight into Canva Code</footer>
+<div class="signature">
+  &copy; MCGS, Ajmer — Computer Science Department<br>
+  Author: <strong>Prashant Kulshrestha</strong> (PGT CS)
+</div>
+
+<script>
+const SUBJECTS = [
+  { name: "English",                  emoji: "📝", color: "#F2C879" },
+  { name: "Mathematics",              emoji: "➗", color: "#9FD0C7" },
+  { name: "Science",                  emoji: "🔭", color: "#B7AEE0" },
+  { name: "Social Studies",           emoji: "🌍", color: "#E8B4A0" },
+  { name: "Wellbeing & Health",       emoji: "💚", color: "#A8D08D" },
+  { name: "Creative Arts",            emoji: "🎨", color: "#E69A8D" },
+  { name: "Performing Arts",          emoji: "🎭", color: "#D9B8E0" },
+  { name: "Technologies",             emoji: "💻", color: "#7FC4D8" },
+  { name: "Classroom Management",     emoji: "🧑‍🏫", color: "#F2D17A" },
+  { name: "Home Management",          emoji: "🏡", color: "#C7B299" },
+];
+
+const PROMPTS = [
+  // ---------- English ----------
+  {title:"Spelling Sun Fun", emoji:"☀️", subjects:["English"], text:`Build a colourful, kid-friendly interactive word game for younger students similar to Hangman, where a smiling sun gains a ray each time a letter is guessed incorrectly. The game randomly selects from 30 fruit and vegetable names, and students tap large alphabet buttons to guess letters, with correct letters appearing in the word. The layout should be neat, bright, and touch-friendly, and a "play again" button for replay with a new word.`},
+  {title:"Digraph Animal Splat", emoji:"🐸", subjects:["English"], text:`Create a phonics game where the user needs to splat animals with words on them that use the digraph shown. The digraphs will be "ch", "th" and "wh". The animals will be emoji style. Ensure that is fill a landscape size presentation size and uses lots of colours. Players earn points for splatting animals with correct digraph words and lose lives for wrong choices.`},
+  {title:"Roll a Narrative", emoji:"🎲", subjects:["English"], text:`Design a six-sided die that serves as a creative tool for narrative writing by featuring visual prompts on each face. It will help with imagination and encourage storytelling. Each side of the die will display an illustration of a different character: a child, an animal, an adult, a teacher, and a grandparent. Variation: build a matching set of dice for setting, problem, and solution to extend the story-building activity.`},
+  {title:"Spelling Race Game", emoji:"🐯", subjects:["English"], text:`Design an engaging Pac-Man-inspired game featuring an emoji tiger that consumes misspelled words as they appear on the screen. At least five complex words will be displayed at all times (target: for high school students). Players navigate using arrow keys, causing any incorrectly spelled word to vanish when the tiger moves over it. A scorecard tracks progress, with players losing lives for errors. Make it colourful and neon. The design should fill a 1920 x 1080 landscape format.`},
+  {title:"Handwriting Lines", emoji:"✏️", subjects:["English"], text:`Design a handwriting board for students to practice their letter formation skills, offering different lined page options for younger learners (including large or wide lines, free space, standard and notebook lines, dotted thirds, grid lines, and dotted grids). The user will use their finger or stylus to write onto the board, forming their letters and numbers. Design it to fit a 1920 x 1080 landscape presentation template size.`},
+  {title:"Typing Practice", emoji:"⌨️", subjects:["English","Technologies"], text:`Build a typing practice keyboard for Kindergarten students. The keyboard should resemble the layout of a computer keyboard. There will be 10 different sentences the students will need to type. The keys will be highlighted on the keyboard to help guide young students on the keyboard layout. There will be a heading in blue and the sentence to practice will be under that. The keyboard will be the main focus of the page with indication of accuracy rate and errors made. Once the student has completed one sentence, a new one will automatically appear. Build to use optimum space on a landscape template. Make it clean, neat and easy to read for primary school students.`},
+  {title:"Weather Wordle", emoji:"⛈️", subjects:["English","Science"], text:`Design an engaging Weather Wordle game that incorporates five-letter weather-related words such as "SUNNY," "RAINY," "STORM," and "FOGGY." Players can participate by typing on their keyboard or by clicking on on-screen buttons. The game adheres to classic Wordle rules, where a green tile indicates letters that are correct and in the right position, yellow signifies correct letters in the wrong positions, and gray highlights letters not in the word. To enhance the experience, animated weather emojis are included, and the design is optimized for a landscape size of 1920 x 1080.`},
+  {title:"Drama Designer", emoji:"🎬", subjects:["English","Performing Arts"], text:`Develop a drama prompt generator for improvisation that provides users with random characters, settings, and conflicts tailored for drama warm-ups. Users will have the ability to click through various suggestions. Name it the "Drama Designer". The design will feature a theatrical theme, complete with a stage and curtain aesthetic. Build it in a landscape presentation template.`},
+  {title:"Dramatic Line Spinner", emoji:"🎙️", subjects:["English","Performing Arts"], text:`Create a Script Line Spinner that generates random dialogue lines for actors to practice. It will have a dramatic theme, gold and navy in colour. Make it fit a 1920 x 1080 landscape format. Use famous quotes and lines from movies and books that middle-primary students would be familiar with.`},
+  {title:"Freeze Frame Prompts", emoji:"🧊", subjects:["English","Performing Arts"], text:`Create a Freeze Frame Prompts activity for drama students. It will be colourful and interactive. Students can click the button to get random scenarios like "astronauts landing on a strange new planet". They will be able to click to filter through different ideas and have a timer in the corner. Build it in a landscape presentation template.`},
+  {title:"Would You Rather?", emoji:"🤔", subjects:["English","Home Management"], text:`Build a "Would You Rather?" widget that helps to generate fun family-friendly prompts to spark dinner-table conversations. There will be fun, silly and deep conversation starters in a sleek and colourful, animated design. It will fill the landscape design neatly.`},
+
+  // ---------- Mathematics ----------
+  {title:"Times Tables Game", emoji:"✖️", subjects:["Mathematics"], text:`Build an interactive times tables game for upper primary students where multiplication sums appear one at a time and students have 10 seconds to tap the correct answer from multiple choices. Gamify it with a countdown timer, score tracking, streaks or bonus points for consecutive correct answers. Add positive visual feedback for wins and mistakes. Use a clean but energetic design with bold colours, smooth animations, and large, tappable answer buttons. Include increasing difficulty levels and a "play again" option. Make it fun, challenging, and motivating for confident maths practice.`},
+  {title:"Interactive Geoboard", emoji:"📌", subjects:["Mathematics"], text:`Build an interactive geoboard where students can click and drag between pegs to form 2D shapes. The board has a 10 x 10 grid of pegs, and students can create lines by clicking on one peg and dragging to another. Make it fit 1920 x 1080 landscape. Make it an arcade style, with neon colours and flashing lights with the background pulsating colours. Ensure the lefthand side containers fill 2/5 of the template and the geoboard fill the rest of the page.`},
+  {title:"Number Order Game", emoji:"🔢", subjects:["Mathematics"], text:`Create a fun drag-and-drop number ordering game perfect for kindergarten students. They will be able to move colorful number flashcards to put them in the right order from 0 to 10. Space wisely and neatly on a landscape template, with clear accessibility for younger students.`},
+  {title:"Connect the Dots: 2D Shapes", emoji:"🔺", subjects:["Mathematics"], text:`Create a fun, interactive connect-the-dots game for kindergarten students where they tap numbered dots in order to reveal 2D shapes (include square, rectangle, triangle, rhombus, trapezium, parallelogram, pentagon, hexagon, heptagon, octagon, nonagon and decagon). Use large dots and lines on a landscape display, with clear guidance and animations as each shape is completed. Students must close the shape by connecting the first and last dots. Make it a playful, game-like arcade theme design with neon colours.`},
+  {title:"Tangram Shape Builder", emoji:"🧩", subjects:["Mathematics","Creative Arts"], text:`Create an interactive tangram-style shape builder where students drag large, colourful geometric shapes from a left-side panel into a clear landscape workspace to build pictures, patterns, and new shapes. Users can move shapes freely, double-click to rotate them, resize as needed, right-click to delete, and clear the board to start again. The design should be simple, bright, and touch-friendly, with bold outlines and smooth interactions, making it engaging and accessible for a younger audience.`},
+  {title:"Rhythm Pattern Generator", emoji:"🎵", subjects:["Mathematics","Performing Arts"], text:`Create a rhythm pattern generator that creates random 4-beat patterns using musical notation syllables like "ta" and "ti-ti". It will create random four-beat patterns using standard musical notation syllables. The generator uses "ta" for quarter notes, "ti-ti" for eighth notes, "ta-a" for half notes, and "rest" for silence. Include the notes under the "ti" and "ta"'s and rests to show a visual of the beat/rhythm.`},
+  {title:"Birthday Countdown", emoji:"🎂", subjects:["Mathematics","Home Management"], text:`Create a fun birthday countdown for children. The user will be able to add their birthdate and the widget will show how many more days are remaining until then. It will be soft and pastel in design, illustrative, colourful and with a pulsating transitioning background. It will fit a 1920 x 1080 landscape scene. There will be a cake image, confetti and large floating party emojis.`},
+  {title:"Family Calendar", emoji:"📅", subjects:["Mathematics","Home Management"], text:`Build a family calendar planner. It will have the front page where the user can select the month and then there will be 12 months that link out into separate pages. In each of the months, the user can open up week by week. Major calendar events will be scheduled into the calendar. The user can also toggle between different years. Ensure accuracy and consistency in design between all pages and customise to fit 1920 x 1080 landscape design. On each day, the user can type in entries. They can custom add their own special events to the front page. It will fit neatly without the need for a scrollbar.`},
+  {title:"Coding Challenge", emoji:"🐝", subjects:["Mathematics","Technologies"], text:`Create a fun coding game for kids where they program a bee to collect flowers. It will have drag-and-drop commands and a grid-based world. It will be called Coding Challenge. The bee starts in the top-left corner and needs to collect all the flowers by following the commands programmed by the user. There will be four progressive difficulty levels: beginner (4 squares) all the way to advanced (16 squares in the grid). The user can drag commands like "Forward", "Turn Left", "Turn Right", and "Backward" to create a sequence, then hit "Run" to watch the bee execute the program.`},
+  {title:"Code Quest", emoji:"🤖", subjects:["Mathematics","Technologies"], text:`Create a fun visual coding challenge game inspired by Scratch Jr. It will have drag-and-drop blocks that kids can use to program a character's movements. Users can drag colorful code blocks (Move Up, Move Down, Jump, Spin) to build programs. The robot needs to find the star. They will be able to see the code run step-by-step with smooth animations. Make it large and accessible for younger students, fitting a landscape layout. Include clear visual feedback and a transparent grid in the background to guide students when making their moves.`},
+  {title:"Classroom Dashboard", emoji:"📊", subjects:["Mathematics","Classroom Management"], text:`Create a classroom dashboard with multiple widgets accessible on the one landscape page. It needs to fill the page, with separate containers for each page and a clear, distinct heading for each of the following: countdown timer (where the user can determine the time, press start, pause and reset); digital dice section (where the user can select between 1-4 dice to spin); random name picker (where user can add up to 50 names and when the user clicks the randomiser, it will flash, cycle through some names and end on a new one each time); a noise level traffic light (which the user can select red, green or orange noise levels); an analogue clock (showing the correct time); a sand timer (that the user can tap and turn and they should also be able to determine 1, 2 or 5 min timers). Make it clean, neat and minimalistic in design so that it is accessible to all users regardless of age and fill the landscape space wisely.`},
+
+  // ---------- Science ----------
+  {title:"Planet Match", emoji:"🪐", subjects:["Science"], text:`Create a fun, interactive planet-themed memory matching game for elementary students. Users tap cards to reveal images of planets and try to find matching pairs. Once a pair is correctly matched, the cards stay flipped. The game should feature a bright, engaging space-themed design with planets, stars, and cosmic backgrounds, large tappable cards, smooth animations, and clear visual feedback for matches. Layout should be neat, landscape-oriented, and intuitive for young learners to play independently.`},
+  {title:"Solar System Exploration", emoji:"🌌", subjects:["Science"], text:`Create an interactive animated "Solar System Explorer" for upper elementary students. Users can scroll, zoom, and navigate through a 3D solar system using a mouse or touchpad, visiting planets (make large, proportionate and realistic images). Tapping a planet opens a new page with fun facts and key statistics, and including a "back" button to return to the main space view. The layout should be bright, engaging, and spacious. It will be for landscape display, with smooth animations targeted to student learning.`},
+  {title:"How Deep is the Ocean?", emoji:"🌊", subjects:["Science"], text:`Create an engaging, interactive deep-sea scrolling experience for children titled "How Deep is the Ocean?" Users scroll down a long, landscape-oriented webpage to explore ocean depths, where emoji animals and images appear in their natural habitats. The background darkens as they descend, with a depth indicator showing their current position. Each creature appears with its name and depth, including landmarks like the 'deepest human dives' and the Titanic wreck. Use large, easily recognisable images, clear, accessible text, and a neat, well-spaced layout with no overlapping elements.`},
+  {title:"Chemistry Lab", emoji:"🧪", subjects:["Science"], text:`Create an interactive chemistry lab simulation for high school students where they can explore chemical reactions safely. Students select two chemicals from a panel of eight (with accurate chemical formulas) and mix them in a central beaker. Provide real-time visual feedback (color changes, bubbling for gas-producing reactions, or precipitate formation) and display a popup with a clear, accurate explanation of the reaction. Include a reset button for trying different combinations. Design will be clean, landscape-oriented, and intuitive, making it both educational and visually engaging.`},
+  {title:"Animal Matching Game", emoji:"🐘", subjects:["Science","Wellbeing & Health"], text:`Create a fun, interactive drag-and-drop activity for young students to develop mouse and touchpad skills, hand-eye coordination, and animal-matching abilities. Users will drag emoji animals from one area and drop them onto their matching pair, learning animal names and habitats along the way. Use large, colourful emojis and a bright, playful background with clear visual feedback when matches are made. Ensure the layout is simple, touch-friendly, and landscape-oriented, with smooth animations and an intuitive design that encourages independent play and learning.`},
+
+  // ---------- Social Studies ----------
+  {title:"Cultural Matching Game", emoji:"🌏", subjects:["Social Studies"], text:`Create a fun, interactive drag-and-drop activity for young students to explore world cultures, developing mouse and touchpad skills, hand-eye coordination, and matching abilities along the way. Users will drag emoji flags, landmarks, or traditional items from one area and drop them onto their matching country or culture. Use large, colourful emojis and a bright, playful background with clear visual feedback when matches are made. Ensure the layout is simple, touch-friendly, and landscape-oriented, with smooth animations and an intuitive design that encourages independent play and learning about the wider world.`},
+  {title:"Virtual Museum", emoji:"🖼️", subjects:["Social Studies","Creative Arts"], text:`Create a virtual museum experience with high-resolution artwork featuring the Mona Lisa, Starry Night, Girl with a Pearl Earring, and The Great Wave off Kanagawa. There will be a gallery grid on page 1, that opens up to feature four different artists and facts about them, their era and their artwork.`},
+  {title:"Character Strengths", emoji:"🌟", subjects:["Social Studies","Wellbeing & Health"], text:`Create a multi-page interactive design for elementary students based on the 24 character strengths (viacharacter.org). The first page is a menu board titled "Character Strengths" featuring 24 boxes, each with a matching icon and a soft, unique colour. Tapping a box opens a new page in the same colour theme, containing a short, accessible paragraph explaining the strength and a checklist of four simple sentences showing how it might appear in everyday life. Use separate containers for content, include a clear "back" button, and highlight boxes that have already been visited to show breadcrumb tracking. Optimize layout for landscape view with bright, engaging visuals suitable for young learners.`},
+  {title:"Digital Guardian", emoji:"🛡️", subjects:["Social Studies","Technologies"], text:`Create a "Digital Guardian" interactive series of challenges with about 40 different activities, WWYD and scenarios for secondary students. They will progress through topics on digital citizenship like privacy settings, social media safety, cyberbullying response and digital footprint awareness. The game includes both multiple choice questions and open discussion prompts to encourage critical thinking. Fit a landscape 1920 x 1080 size and make it red, black and white neon colours. There will also be a back and next button for navigational purposes.`},
+  {title:"Digital Ethics", emoji:"⚖️", subjects:["Social Studies","Technologies"], text:`Create an interactive digital ethics debate card system with 50 dilemmas that flip to reveal a pro and con on each. It will present ethical questions for students to discuss, including AI rights, privacy, surveillance, digital wellbeing, and emerging technologies. Give it a cyber design theme in a landscape format. Design with high school students in mind.`},
+  {title:"Values Sorting Board", emoji:"💬", subjects:["Social Studies","Wellbeing & Health","Classroom Management"], text:`Build an interactive "Values Sorting Board" for students to reflect on and prioritize different personal values in a drag-and-drop SEL activity. Students can move colorful value cards around to rank or group them according to importance. The design should be bright, engaging, and landscape-oriented, with large, clear cards, smooth drag-and-drop interactions, and intuitive feedback to support reflection and self-awareness in a fun, accessible way.`},
+
+  // ---------- Wellbeing & Health ----------
+  {title:"Emotional Regulation", emoji:"🧘", subjects:["Wellbeing & Health"], text:`Create an engaging multi-page activity using emoji icons. The first page features a black background with a heading titled "Zones" and a subheading that instructs students to tap on a colored box. These boxes represent different emotions: green for happy, blue for sad, yellow for silly, and red for angry. Once a student selects a color, they are directed to the second page, where the background reflects the chosen color and includes a corresponding emoji. This page is titled "Zone" and contains two subheadings. The first asks students to tap on feelings that align with their chosen zone, such as happy, proud, and content for green; angry and defiant for red; silly, anxious, and worried for yellow; and sad and depressed for blue. Selected feelings are highlighted. The second subheading provides a text box for students to type their responses, with a "Next" button at the bottom. The third page asks, "How Will You Manage This Feeling?" and offers four boxes with choices like hugging, running, drinking water, reading, meditating, dancing, or talking. For navigation, this page includes both a "Finish" button and a "Back" button.`},
+  {title:"Netball Court", emoji:"🏐", subjects:["Wellbeing & Health"], text:`Design an interactive netball court to demonstrate the court layout and position of the players. The player will be able to drag and drop netball players into the correct positions on the court. It will be a drag and drop activity and the team colours will be different. Make three containers: one with the green court on the left, in the centre is the players and the controls (teams, positions and reset) is on the right.`},
+  {title:"Sports Memory Match", emoji:"⚽", subjects:["Wellbeing & Health"], text:`Create a fun memory card game for younger students to help them identify different sporting equipment. It will have sports-themed cards that students can tap to find matching pairs. Add 16 cards (8 matching pairs) with different sports emojis like soccer balls, basketballs, and tennis balls. Make it competitive, so that it tracks moves, matches found, and time elapsed, and include a celebration message when completed. Make it fit a landscape presentation 1920 x 1080 px.`},
+  {title:"Healthy Choices Quiz", emoji:"🥦", subjects:["Wellbeing & Health"], text:`Create an interactive "Healthy Choices Quiz" for middle to upper primary students that tests knowledge on topics like screen time, hydration, hygiene, and other healthy habits. Students select answers and receive instant feedback for each response. Design the quiz in a bright, engaging landscape layout with clear, tappable answer buttons, playful visuals, and accessible text to make learning about healthy choices fun and interactive.`},
+  {title:"Motor Skills Tracker", emoji:"📈", subjects:["Wellbeing & Health"], text:`Create an interactive skill tracker where students can log their motor skills progress and see their improvement over time with visual charts. It will help them see their growth over time. They will be able to add and select different students, log new measurements for each skill, and watch the interactive chart update to show progress trends. There will be a tab for the user to switch to a progress chart that will update as the tracker is updated. It will fit 1920 x 1080 px.`},
+  {title:"Gratitude Wall", emoji:"🙏", subjects:["Wellbeing & Health","Home Management"], text:`Create a beautiful interactive family gratitude wall where everyone can add and share what they're thankful for. There will be colourful sticky notes that tilt slightly for a natural look. The user will be able to choose from five different colors when adding new notes. They will be able to type in their contributions for display in the family home. Provide the ability to clear the board. Make it colourful, magical and fun in design.`},
+
+  // ---------- Creative Arts ----------
+  {title:"Collaborative Drawing Board", emoji:"🖌️", subjects:["Creative Arts","Home Management"], text:`Create a family drawing board where different members can contribute to a collaborative art piece. They will be able to add family members who can all draw within an interactive whitespace. It will fit the 1920 x 1080 landscape space. The canvas will be large with the ability to clear all and save art, as well as change brush size and colours.`},
+  {title:"Color Wheel", emoji:"🎡", subjects:["Creative Arts","Technologies"], text:`Design an engaging color wheel that allows users to click around and choose various colors. This tool will be fully interactive, displaying the HEX, RGB, and HSL values. Additionally, users will have the option to copy the color codes for use in other applications and software.`},
+  {title:"Mondrian Masterpiece", emoji:"🟥", subjects:["Creative Arts"], text:`Create an interactive Mondrian art builder where users can tap to add lines and colors. This will fill the entire space with a landscape orientation. The user will be able to click anywhere on the white canvas to add lines and the system will automatically decide whether to add horizontal or vertical lines based on the shape of the area clicked. They can select colours from the palette at the bottom to fill in areas with white, blue, yellow, black and red. There will be the ability to start new or reset.`},
+  {title:"Art Randomiser", emoji:"🎯", subjects:["Creative Arts"], text:`Build a fun "spin the wheel" artwork randomizer that gives students creative prompts by combining different art styles, subjects, and materials. Make it colorful and engaging with a spinning wheel animation. Students can click the spin button to get random combinations of art styles (like Cubism or Impressionism), subjects (like portrait or landscape), and materials (like watercolor or collage). Make it fit a 1920 x 1080 landscape template size.`},
+  {title:"Colour Palette Generator", emoji:"🌈", subjects:["Creative Arts","Technologies"], text:`Create a colour palette generator that transforms themes into color combinations with hex codes. The user can type any theme like "sunset" or "ocean" and get a palette with hex codes. Make it 5x4 with the option to add other themes. Make it fit 1920 x 1080 landscape presentation size. Add a colourful background.`},
+  {title:"Pixel Art Creator", emoji:"🟩", subjects:["Creative Arts","Technologies"], text:`Develop a pixel art creator featuring a compact grid that allows students to click on squares to color them, forming characters and shapes. The interface will be vibrant and futuristic, highlighted by a neon heading. Users will have the ability to drag and drop elements into the design space (landscape presentation size).`},
+
+  // ---------- Performing Arts ----------
+  {title:"Virtual Piano", emoji:"🎹", subjects:["Performing Arts"], text:`Design a musical keyboard that allows users to play notes across two octaves, beginning with C. Middle C will be positioned at the center of the keyboard. There will be the title: "Virtual Piano". Users will have the ability to tap on the notes, which should accurately reflect the sounds of the notes played.`},
+  {title:"Digital Drum Kit", emoji:"🥁", subjects:["Performing Arts","Technologies"], text:`Create a virtual drum kit with multiple drum pads and realistic drum sounds. It will include a complete drum kit with eight different drum sounds including kick, snare, hi-hats, crash, ride, and toms. The user will be able to play by clicking the colorful pads or using the Q-W-E-R-T-Y-U-I keys on the keyboard. Add a record and playback function and buttons for both. Make it a vibrant disco colored theme with groovy effects! The pads will glow and pulse with different colors when you hit them. Make the heading static and legible. It must fit a landscape presentation template.`},
+
+  // ---------- Technologies ----------
+  {title:"Design Cycle Challenge", emoji:"🔁", subjects:["Technologies"], text:`Create interactive flip cards for each Design Thinking stage with engaging mini STEM challenges that students can complete during design technologies lessons. They will have mini challenges on each and a random challenge button. Make it fit the landscape format. It will be evenly spaced and designed, and colourful and exciting for younger users.`},
+
+  // ---------- Classroom Management ----------
+  {title:"Tic Tac Toe Brain Break", emoji:"⭕", subjects:["Classroom Management"], text:`Create an interactive game of Tic Tac Toe for two players. The theme will be colorful, with flashing lights, fun for kids as a brain break. There will be a score board. We can enter the students' names and fill a landscape page. Split the page into three sections: the whole top section is the title and subheading (should be about 1/4 of the page). The bottom 3/4 length needs to be split in half from top to bottom. Split into two containers - one side houses the game and the other side houses the players and buttons. Make the background pastel yellow so that the containers are easily seen by the player.`},
+  {title:"Four Corners", emoji:"🔲", subjects:["Classroom Management"], text:`Create a Four Corners game. Each time students open it, they'll see a random category with four choices displayed in colourful quarters. There will be a header with the title and instructions in a white container at the top then the rest of the page will be split into quarters with bright, bold contrasting colours. The game will be fully responsive with category choices displayed in large, bold text for easy visibility across the classroom. There will be forty different pages with different categories on each, such as "fruit" with "apple, pineapple, strawberry, watermelon", or "seasons" with "summer, autumn, winter, spring" etc.`},
+  {title:"Classroom Seating Plan", emoji:"🪑", subjects:["Classroom Management"], text:`Build an interactive seating plan designer that lets teachers customize tables, assign students, and arrange their virtual classroom. Teachers can choose from rectangle, circle, or hexagon tables with 2-8 seats each, add and manage student names, and drag tables around the virtual classroom. They can tap onto the "seats" to add names and there will be a randomizer button they can also choose.`},
+  {title:"Arcade Brain Breaks", emoji:"🕹️", subjects:["Classroom Management"], text:`Create a series of arcade games for students to play, including whack-a-mole and air hockey or ping pong. They will be able to move through different games that are clickable, draggable or use direction arrows to navigate. It will be a neon design theme in landscape presentation format.`},
+
+  // ---------- Home Management ----------
+  {title:"Responsibility Chart", emoji:"⭐", subjects:["Home Management","Classroom Management"], text:`Create a colourful and interactive sticker chart that lets parents add varying numbers of children and personalise chore lists. The children can add stickers to show their progress throughout the week. It should automatically save their progress throughout the week until reset. The heading will say "Responsibility Chart" and be optimised to fit a 1920 x 1080 landscape presentation screen.`},
+  {title:"Adventure Picker", emoji:"🧭", subjects:["Home Management"], text:`Design an Adventure Picker widget that suggests a random family activity such as board game night, backyard picnic, movie marathon etc. It will fit the landscape design. It will be bright, bold and colourful with animated designs that are transparent in the background. The widget will cycle through various activity suggestions when prompted.`},
+];
+
+function slug(s){ return s.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/(^-|-$)/g,''); }
+
+const tabsEl = document.getElementById('tabs');
+const mainEl = document.getElementById('main');
+
+// Build tabs + panels
+SUBJECTS.forEach((subj, si) => {
+  const id = slug(subj.name);
+  const list = PROMPTS.filter(p => p.subjects.includes(subj.name));
+
+  const btn = document.createElement('button');
+  btn.className = 'tab-btn' + (si===0 ? ' active' : '');
+  btn.style.setProperty('--tab-color', subj.color);
+  btn.dataset.target = id;
+  btn.innerHTML = `<span>${subj.emoji}</span><span>${subj.name}</span><span class="count">${list.length}</span>`;
+  btn.addEventListener('click', () => showPanel(id));
+  tabsEl.appendChild(btn);
+
+  const panel = document.createElement('section');
+  panel.className = 'subject-panel' + (si===0 ? ' active' : '');
+  panel.id = id;
+
+  const head = document.createElement('div');
+  head.className = 'subject-head';
+  head.innerHTML = `<span class="subject-emoji">${subj.emoji}</span><h2>${subj.name}</h2><span class="subject-count">${list.length} prompt${list.length!==1?'s':''}</span>`;
+  panel.appendChild(head);
+
+  const grid = document.createElement('div');
+  grid.className = 'card-grid';
+
+  list.forEach(p => {
+    const card = document.createElement('div');
+    card.className = 'card';
+    card.style.setProperty('--card-color', subj.color);
+
+    const otherTags = p.subjects.filter(s => s !== subj.name);
+    const tagsHtml = otherTags.length
+      ? `<div class="card-tags">${otherTags.map(s => `<span class="card-tag">also in ${s}</span>`).join('')}</div>`
+      : '';
+
+    card.innerHTML = `
+      <div class="card-top">
+        <div class="card-emoji" style="--card-color:${subj.color}">${p.emoji}</div>
+        <h3 class="card-title">${p.title}</h3>
+      </div>
+      ${tagsHtml}
+      <div class="card-body">${p.text}</div>
+      <button class="copy-btn"><span class="icon">📋</span><span class="label">Copy prompt</span></button>
+    `;
+
+    const copyBtn = card.querySelector('.copy-btn');
+    copyBtn.addEventListener('click', async () => {
+      try{
+        await navigator.clipboard.writeText(p.text);
+      }catch(e){
+        const ta = document.createElement('textarea');
+        ta.value = p.text;
+        ta.style.position='fixed'; ta.style.left='-9999px';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+      }
+      copyBtn.classList.add('copied');
+      copyBtn.querySelector('.label').textContent = 'Copied!';
+      copyBtn.querySelector('.icon').textContent = '✅';
+      setTimeout(() => {
+        copyBtn.classList.remove('copied');
+        copyBtn.querySelector('.label').textContent = 'Copy prompt';
+        copyBtn.querySelector('.icon').textContent = '📋';
+      }, 1600);
+    });
+
+    grid.appendChild(card);
+  });
+
+  panel.appendChild(grid);
+  mainEl.appendChild(panel);
+});
+
+function showPanel(id){
+  document.querySelectorAll('.subject-panel').forEach(p => p.classList.toggle('active', p.id === id));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.target === id));
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+
+document.getElementById('promptCount').textContent = PROMPTS.length;
+document.getElementById('subjectCount').textContent = SUBJECTS.length;
+</script>
+
+</body>
+</html>

@@ -1,0 +1,796 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Learn. Apply. Grow. — Digital Tools Handout</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --navy: #17233d;
+    --navy-soft: #263759;
+    --cream: #faf5ea;
+    --paper: #fffdf8;
+    --gold: #c99a3d;
+    --gold-soft: #e6c789;
+    --onenote: #7719aa;
+    --onenote-tint: #f3e8fa;
+    --teams: #464eb8;
+    --teams-tint: #e9eafb;
+    --canva: #00c4cc;
+    --canva-2: #8b5cf6;
+    --canva-tint: #e7f9fa;
+    --ink: #241d12;
+    --ink-soft: #5b5342;
+    --line: rgba(23,35,61,0.12);
+    --shadow: 0 10px 30px rgba(23,35,61,0.08);
+  }
+
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+
+  body{
+    margin:0;
+    background: var(--cream);
+    color: var(--ink);
+    font-family:'Inter', sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+
+  ::selection{ background: var(--gold-soft); }
+
+  /* ---------- Binder ring rail (signature element) ---------- */
+  .ring-rail{
+    position:fixed;
+    left:0; top:0; bottom:0;
+    width:56px;
+    background: var(--navy);
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    padding-top:120px;
+    gap:38px;
+    z-index:40;
+  }
+  .ring{
+    width:26px; height:26px;
+    border-radius:50%;
+    border:3px solid var(--gold-soft);
+    background: var(--navy);
+    box-shadow: inset 0 0 0 3px var(--navy), 0 0 0 1px rgba(255,255,255,0.05);
+  }
+
+  @media (max-width:780px){
+    .ring-rail{ display:none; }
+  }
+
+  /* ---------- Header ---------- */
+  header{
+    margin-left:56px;
+    background: var(--navy);
+    color: var(--cream);
+    padding: 64px 8vw 56px;
+    position:relative;
+    overflow:hidden;
+  }
+  header::after{
+    content:"";
+    position:absolute; right:-60px; top:-60px;
+    width:280px; height:280px; border-radius:50%;
+    background: radial-gradient(circle, rgba(201,154,61,0.35), transparent 70%);
+  }
+  .eyebrow{
+    font-family:'JetBrains Mono', monospace;
+    font-size:12.5px;
+    letter-spacing:0.14em;
+    text-transform:uppercase;
+    color: var(--gold-soft);
+    margin-bottom:18px;
+  }
+  h1.title{
+    font-family:'Fraunces', serif;
+    font-weight:600;
+    font-size: clamp(2.6rem, 6vw, 4.6rem);
+    line-height:1.02;
+    margin:0 0 18px;
+    letter-spacing:-0.01em;
+  }
+  h1.title em{
+    font-style:normal;
+    color: var(--gold-soft);
+  }
+  .tagline{
+    font-size:1.15rem;
+    max-width:560px;
+    color: rgba(250,245,234,0.82);
+    margin:0 0 34px;
+    line-height:1.55;
+  }
+  .meta-row{
+    display:flex; flex-wrap:wrap; gap:28px;
+    font-size:0.92rem;
+    color: rgba(250,245,234,0.9);
+  }
+  .meta-row span{
+    display:flex; align-items:center; gap:8px;
+  }
+  .meta-row b{ color:var(--gold-soft); font-weight:600; }
+
+  /* ---------- Sticky binder tabs ---------- */
+  nav.tabs{
+    margin-left:56px;
+    position:sticky; top:0; z-index:30;
+    background: var(--paper);
+    border-bottom:1px solid var(--line);
+    display:flex;
+    overflow-x:auto;
+    scrollbar-width:none;
+  }
+  nav.tabs::-webkit-scrollbar{display:none;}
+  nav.tabs a{
+    flex:0 0 auto;
+    padding:18px 26px;
+    font-family:'Inter', sans-serif;
+    font-weight:700;
+    font-size:0.86rem;
+    letter-spacing:0.03em;
+    text-transform:uppercase;
+    text-decoration:none;
+    color: var(--ink-soft);
+    border-bottom:3px solid transparent;
+    white-space:nowrap;
+    transition: color .2s, border-color .2s, background .2s;
+  }
+  nav.tabs a.tab-onenote:hover, nav.tabs a.tab-onenote.active{ color:var(--onenote); border-color:var(--onenote); background:var(--onenote-tint); }
+  nav.tabs a.tab-teams:hover, nav.tabs a.tab-teams.active{ color:var(--teams); border-color:var(--teams); background:var(--teams-tint); }
+  nav.tabs a.tab-canva:hover, nav.tabs a.tab-canva.active{ color:var(--canva-2); border-color:var(--canva-2); background:var(--canva-tint); }
+  nav.tabs a.tab-checklist:hover, nav.tabs a.tab-checklist.active{ color:var(--navy); border-color:var(--gold); background:var(--cream); }
+
+  /* ---------- Layout shell ---------- */
+  main{ margin-left:56px; }
+  @media (max-width:780px){
+    header, nav.tabs, main{ margin-left:0; }
+  }
+
+  section.tool{
+    padding: 70px 8vw 40px;
+    max-width:1180px;
+  }
+  .tool-head{
+    display:flex; align-items:baseline; gap:16px; margin-bottom:8px;
+    flex-wrap:wrap;
+  }
+  .tool-kicker{
+    font-family:'JetBrains Mono', monospace;
+    font-size:12.5px;
+    letter-spacing:0.12em;
+    text-transform:uppercase;
+    padding:5px 12px;
+    border-radius:999px;
+    font-weight:500;
+  }
+  .onenote .tool-kicker{ background:var(--onenote-tint); color:var(--onenote); }
+  .teams .tool-kicker{ background:var(--teams-tint); color:var(--teams); }
+  .canva .tool-kicker{ background:var(--canva-tint); color:var(--canva-2); }
+
+  h2.tool-title{
+    font-family:'Fraunces', serif;
+    font-weight:600;
+    font-size:clamp(1.9rem, 3.4vw, 2.6rem);
+    margin: 6px 0 6px;
+  }
+  .onenote h2.tool-title{ color:var(--onenote); }
+  .teams h2.tool-title{ color:var(--teams); }
+  .canva h2.tool-title{ color:var(--canva-2); }
+
+  .tool-sub{
+    color:var(--ink-soft);
+    font-size:1.02rem;
+    max-width:640px;
+    margin:0 0 36px;
+    line-height:1.6;
+  }
+
+  /* card grid */
+  .grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit, minmax(240px,1fr));
+    gap:18px;
+    margin-bottom:34px;
+  }
+  .card{
+    background:var(--paper);
+    border:1px solid var(--line);
+    border-radius:14px;
+    padding:22px 22px 20px;
+    box-shadow:var(--shadow);
+  }
+  .card h3{
+    font-size:1.02rem;
+    margin:0 0 8px;
+    font-weight:700;
+  }
+  .onenote .card h3{ color:var(--onenote); }
+  .teams .card h3{ color:var(--teams); }
+  .canva .card h3{ color:var(--canva-2); }
+  .card p, .card li{
+    font-size:0.92rem;
+    color:var(--ink-soft);
+    line-height:1.55;
+    margin:0;
+  }
+  .card ul{ margin:6px 0 0; padding-left:18px; }
+  .card ul li{ margin-bottom:4px; }
+
+  /* callout / quote */
+  .callout{
+    border-left:4px solid var(--gold);
+    background:#fff;
+    padding:16px 22px;
+    border-radius:0 10px 10px 0;
+    font-family:'Fraunces', serif;
+    font-style:italic;
+    font-size:1.05rem;
+    color:var(--navy-soft);
+    margin:8px 0 34px;
+  }
+
+  /* pipeline / structure */
+  .pipeline{
+    display:flex; align-items:center; flex-wrap:wrap; gap:10px;
+    margin-bottom:28px;
+  }
+  .pipeline .step{
+    background:var(--onenote);
+    color:#fff;
+    padding:14px 18px;
+    border-radius:10px;
+    font-weight:700;
+    font-size:0.9rem;
+    text-align:center;
+    min-width:140px;
+  }
+  .pipeline .step small{
+    display:block; font-weight:400; opacity:0.85; font-size:0.76rem; margin-top:4px;
+  }
+  .pipeline .arrow{ color:var(--gold); font-size:1.3rem; }
+
+  /* comparison table */
+  .compare{
+    display:grid;
+    grid-template-columns: 1fr 1fr;
+    gap:0;
+    border:1px solid var(--line);
+    border-radius:14px;
+    overflow:hidden;
+    margin-bottom:34px;
+    background:var(--paper);
+  }
+  .compare > div{ padding:22px 24px; }
+  .compare .left{ border-right:1px solid var(--line); }
+  .compare h4{ margin:0 0 12px; font-size:0.98rem; }
+  .compare.onenote-cmp .left h4{ color:var(--ink-soft); }
+  .compare.onenote-cmp .right{ background: var(--onenote-tint); }
+  .compare.onenote-cmp .right h4{ color:var(--onenote); }
+  .compare ul{ margin:0; padding-left:18px; font-size:0.9rem; color:var(--ink-soft); line-height:1.6; }
+  @media (max-width:640px){ .compare{ grid-template-columns:1fr; } .compare .left{ border-right:none; border-bottom:1px solid var(--line);} }
+
+  /* steps (numbered, real sequence) */
+  .steps{ counter-reset:stepnum; margin-bottom:34px; }
+  .step-row{
+    counter-increment: stepnum;
+    display:flex; gap:16px;
+    padding:14px 0;
+    border-bottom:1px dashed var(--line);
+    align-items:flex-start;
+  }
+  .step-row:last-child{ border-bottom:none; }
+  .step-row::before{
+    content: counter(stepnum);
+    flex:0 0 auto;
+    width:30px; height:30px;
+    border-radius:50%;
+    display:flex; align-items:center; justify-content:center;
+    font-weight:700; font-size:0.85rem;
+    color:#fff;
+  }
+  .teams .step-row::before{ background:var(--teams); }
+  .canva .step-row::before{ background:var(--canva-2); }
+  .step-row .step-text{ font-size:0.94rem; color:var(--ink-soft); line-height:1.55; padding-top:3px; }
+  .step-row .step-text b{ color:var(--ink); }
+  .step-row code{
+    background:var(--cream);
+    padding:2px 7px;
+    border-radius:5px;
+    font-family:'JetBrains Mono', monospace;
+    font-size:0.82rem;
+    color:var(--navy);
+  }
+
+  .two-col{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:20px;
+    margin-bottom:34px;
+  }
+  @media (max-width:640px){ .two-col{ grid-template-columns:1fr; } }
+
+  .note-box{
+    background: var(--navy);
+    color: var(--cream);
+    border-radius:14px;
+    padding:22px 24px;
+    font-size:0.92rem;
+    line-height:1.6;
+    margin-bottom:34px;
+  }
+  .note-box b{ color:var(--gold-soft); }
+
+  /* qr / resource block */
+  .resource{
+    display:flex; align-items:center; gap:22px;
+    background:#fff;
+    border:1px solid var(--line);
+    border-radius:14px;
+    padding:22px 24px;
+    margin-bottom:20px;
+    flex-wrap:wrap;
+  }
+  .resource .qr{
+    width:90px; height:90px;
+    border-radius:10px;
+    background: repeating-linear-gradient(45deg, var(--navy) 0 3px, #fff 3px 6px);
+    flex:0 0 auto;
+    display:flex; align-items:center; justify-content:center;
+    color:#fff; font-size:1.4rem;
+  }
+  .resource .info h4{ margin:0 0 4px; font-size:1rem; color:var(--canva-2); }
+  .resource .info p{ margin:0 0 6px; font-size:0.88rem; color:var(--ink-soft); }
+  .resource .info a{
+    font-family:'JetBrains Mono', monospace;
+    font-size:0.84rem;
+    color:var(--navy);
+    text-decoration:underline;
+    word-break:break-all;
+  }
+
+  .prompt-recipe{
+    background:var(--canva-tint);
+    border-radius:14px;
+    padding:22px 24px;
+    margin-bottom:34px;
+  }
+  .prompt-recipe .chip-row{ display:flex; flex-wrap:wrap; gap:10px; margin-top:14px; }
+  .prompt-recipe .chip{
+    background:#fff;
+    border:1px solid rgba(0,0,0,0.06);
+    border-radius:10px;
+    padding:10px 14px;
+    font-size:0.85rem;
+    color:var(--ink-soft);
+    flex:1 1 220px;
+  }
+  .prompt-recipe .chip b{
+    display:block; color:var(--canva-2); font-size:0.75rem; text-transform:uppercase; letter-spacing:0.06em; margin-bottom:4px;
+  }
+
+  /* checklist section */
+  section.checklist{
+    padding:70px 8vw 100px;
+    max-width:1180px;
+  }
+  .check-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit, minmax(300px,1fr));
+    gap:28px;
+  }
+  .check-card{
+    background:var(--paper);
+    border-radius:16px;
+    border:1px solid var(--line);
+    box-shadow:var(--shadow);
+    overflow:hidden;
+  }
+  .check-card .head{
+    padding:18px 22px;
+    font-family:'Fraunces', serif;
+    font-weight:600;
+    font-size:1.15rem;
+    color:#fff;
+  }
+  .check-card.cn .head{ background:var(--onenote); }
+  .check-card.tm .head{ background:var(--teams); }
+  .check-card ul{ list-style:none; margin:0; padding:16px 22px 20px; }
+  .check-card li{
+    display:flex; gap:10px; align-items:flex-start;
+    font-size:0.9rem; color:var(--ink-soft);
+    padding:8px 0;
+    border-bottom:1px solid var(--line);
+    line-height:1.5;
+  }
+  .check-card li:last-child{ border-bottom:none; }
+  .check-card li::before{
+    content:"✓";
+    flex:0 0 auto;
+    width:20px; height:20px;
+    border-radius:50%;
+    background:var(--gold);
+    color:#fff;
+    font-size:0.7rem;
+    display:flex; align-items:center; justify-content:center;
+    margin-top:2px;
+  }
+
+  footer{
+    margin-left:56px;
+    background:var(--navy);
+    color:rgba(250,245,234,0.75);
+    text-align:center;
+    padding:44px 8vw;
+    font-size:0.85rem;
+  }
+  footer .thanks{
+    font-family:'Fraunces', serif;
+    font-size:1.6rem;
+    color:var(--cream);
+    margin-bottom:10px;
+  }
+  @media (max-width:780px){ footer{ margin-left:0; } }
+
+  a:focus-visible, button:focus-visible{
+    outline:3px solid var(--gold);
+    outline-offset:2px;
+  }
+
+  @media print{
+    .ring-rail, nav.tabs{ display:none; }
+    header, main, footer{ margin-left:0; }
+    section.tool, section.checklist{ page-break-inside:avoid; padding:24px 4vw; }
+    body{ background:#fff; }
+  }
+</style>
+</head>
+<body>
+
+<div class="ring-rail" aria-hidden="true">
+  <div class="ring"></div><div class="ring"></div><div class="ring"></div>
+  <div class="ring"></div><div class="ring"></div><div class="ring"></div>
+</div>
+
+<header>
+  <div class="eyebrow">Workshop Handout &nbsp;·&nbsp; Mayo College Girls' School, Ajmer</div>
+  <h1 class="title">Learn. Apply. <em>Grow.</em></h1>
+  <p class="tagline">Practical strategies for real-world impact — your take-home reference for the three tools we covered today.</p>
+  <div class="meta-row">
+    <span><b>Date</b> July 9, 2026</span>
+    <span><b>Time</b> 09:00 AM – 12:00 PM</span>
+    <span><b>Tools covered</b> OneNote · Teams · Canva Code</span>
+  </div>
+</header>
+
+<nav class="tabs" id="tabNav">
+  <a href="#onenote" class="tab-onenote active">OneNote</a>
+  <a href="#teams" class="tab-teams">Teams</a>
+  <a href="#canva" class="tab-canva">Canva Code</a>
+  <a href="#checklists" class="tab-checklist">Quick Checklists</a>
+</nav>
+
+<main>
+
+  <!-- ================= ONENOTE ================= -->
+  <section class="tool onenote" id="onenote">
+    <div class="tool-head">
+      <span class="tool-kicker">01 · Capture &amp; organize</span>
+    </div>
+    <h2 class="tool-title">Microsoft OneNote</h2>
+    <p class="tool-sub">Your digital notebook — one place for lesson plans, class notes, resources, and student work, searchable and synced across every device.</p>
+
+    <div class="callout">"If Word is a single sheet of paper, OneNote is the whole filing cabinet."</div>
+
+    <div class="grid">
+      <div class="card">
+        <h3>Word / Google Docs</h3>
+        <p>One finished document — a worksheet, letter, or report.</p>
+      </div>
+      <div class="card">
+        <h3>Printed Binder / Folders</h3>
+        <p>Physical storage — not searchable, not shareable live.</p>
+      </div>
+      <div class="card">
+        <h3>Sticky Notes / Paper Planner</h3>
+        <p>Quick reminders — but scattered and easy to lose.</p>
+      </div>
+      <div class="card" style="background:var(--onenote-tint); border-color:transparent;">
+        <h3>Microsoft OneNote</h3>
+        <p>The workspace that holds all of the above, searchable and synced.</p>
+      </div>
+    </div>
+
+    <h3 style="font-family:'Fraunces',serif; color:var(--navy); font-size:1.15rem; margin-bottom:14px;">Notebook structure — what Word doesn't have</h3>
+    <div class="pipeline">
+      <div class="step">Notebook<small>e.g. "Grade 8 Science"</small></div>
+      <span class="arrow">→</span>
+      <div class="step">Section Group<small>e.g. "Unit 3: Ecosystems"</small></div>
+      <span class="arrow">→</span>
+      <div class="step">Section<small>e.g. "Week 1 – Food Chains"</small></div>
+      <span class="arrow">→</span>
+      <div class="step">Page + Subpages<small>e.g. "Mon Lesson" → "Homework"</small></div>
+    </div>
+
+    <div class="grid">
+      <div class="card">
+        <h3>Search beats every folder system</h3>
+        <p>Search a page, a section, a notebook — or every notebook you own, all at once.</p>
+      </div>
+      <div class="card">
+        <h3>Capture tools Word can't do</h3>
+        <ul>
+          <li><b>OCR:</b> right-click "Copy Text from Picture" on any handout photo</li>
+          <li><b>Screen clipping:</b> grab anything on-screen straight into a page</li>
+          <li><b>Ink &amp; Lasso:</b> freeform writing/drawing; lasso converts handwriting to text</li>
+          <li><b>Math Assistant:</b> write or type an equation, get step-by-step solving</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="compare onenote-cmp compare">
+      <div class="left">
+        <h4>Regular Notebook</h4>
+        <ul>
+          <li>One undifferentiated space</li>
+          <li>Every section visible/editable by anyone you share with</li>
+          <li>You manually password-protect any section you want private</li>
+          <li>You build structure and permissions yourself, from scratch</li>
+        </ul>
+      </div>
+      <div class="right">
+        <h4>Class Notebook</h4>
+        <ul>
+          <li>A separate template built specifically for teaching</li>
+          <li>Automatically builds a 3-part structure the moment you create it</li>
+          <li>Permissions are baked in — no manual section-by-section setup</li>
+          <li>Every student gets their own space, automatically</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="grid">
+      <div class="card">
+        <h3>Content Library</h3>
+        <p>Teacher edits; students view-only. Handouts, readings, syllabus.</p>
+      </div>
+      <div class="card">
+        <h3>Collaboration Space</h3>
+        <p>Everyone can edit. Group work, brainstorming.</p>
+      </div>
+      <div class="card">
+        <h3>Student Private Sections</h3>
+        <p>One per student. Only that student + teacher can see it.</p>
+      </div>
+    </div>
+
+    <div class="note-box">
+      <b>Use case:</b> Post a handout once in the Content Library — every student gets their own editable copy in their private section. Check any student's work anytime without opening 30 separate files.
+    </div>
+
+    <div class="two-col">
+      <div class="card">
+        <h3>Tags &amp; Templates</h3>
+        <ul>
+          <li>Standard tags (To-Do, Important) plus fully custom tags</li>
+          <li>Tag Summary page pulls every tagged item into one view</li>
+          <li>Reusable page layouts — build a lesson-plan template once</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>Collaboration &amp; Security</h3>
+        <ul>
+          <li>Share notebooks/sections with Can Edit / Can View permissions</li>
+          <li>Pin a OneNote section as a Teams channel tab</li>
+          <li>Password-protect sensitive sections (grades, records)</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="grid">
+      <div class="card"><h3>Ribbon Layout</h3><p>Switch Simplified/Classic — top-right arrow, or View → Ribbon Display.</p></div>
+      <div class="card"><h3>Immersive Reader</h3><p>Reads page content aloud; adjusts spacing, font, line focus.</p></div>
+      <div class="card"><h3>Dictate</h3><p>Speech-to-text directly onto a page — multiple languages, auto-punctuation.</p></div>
+      <div class="card"><h3>Zoom &amp; High Contrast</h3><p>Quick text/page zoom and high-contrast themes — no settings hunt needed.</p></div>
+    </div>
+  </section>
+
+  <!-- ================= TEAMS ================= -->
+  <section class="tool teams" id="teams">
+    <div class="tool-head">
+      <span class="tool-kicker">02 · Meet &amp; collaborate</span>
+    </div>
+    <h2 class="tool-title">Microsoft Teams</h2>
+    <p class="tool-sub">Schedule with ease, teach with confidence, and engage every student — all in one place.</p>
+
+    <h3 style="font-family:'Fraunces',serif; color:var(--navy); font-size:1.15rem; margin-bottom:6px;">Steps 1 &amp; 2 — Open Teams &amp; sign in</h3>
+    <div class="two-col">
+      <div class="card">
+        <h3>Option A — Web Browser</h3>
+        <ol style="padding-left:18px; font-size:0.9rem; color:var(--ink-soft); line-height:1.7;">
+          <li>Open your browser</li>
+          <li>Go to <code>teams.cloud.microsoft</code></li>
+          <li>Click Sign In</li>
+        </ol>
+      </div>
+      <div class="card">
+        <h3>Option B — Desktop App</h3>
+        <ol style="padding-left:18px; font-size:0.9rem; color:var(--ink-soft); line-height:1.7;">
+          <li>Open the Teams application on your computer</li>
+          <li>Enter your school email, e.g. <code>yourname@school.ac.in</code></li>
+          <li>Enter password &amp; click Sign In</li>
+        </ol>
+      </div>
+    </div>
+    <div class="note-box">💡 Use your official school Outlook email — personal Gmail/Yahoo accounts will not work.</div>
+
+    <h3 style="font-family:'Fraunces',serif; color:var(--navy); font-size:1.15rem; margin-bottom:6px;">For compulsory subjects — no scheduling, meet now</h3>
+    <p class="tool-sub" style="margin-bottom:18px;">Dedicated subject channels are already created under each Class–Section Team.</p>
+    <div class="steps">
+      <div class="step-row"><div class="step-text">Open the respective <b>Class–Section Team.</b></div></div>
+      <div class="step-row"><div class="step-text">Select the appropriate <b>subject channel</b> — make sure you're in the correct one.</div></div>
+      <div class="step-row"><div class="step-text">Click <b>Meet</b> → <b>Meet now</b>.</div></div>
+      <div class="step-row"><div class="step-text">The class starts immediately — students join directly from the channel.</div></div>
+    </div>
+
+    <h3 style="font-family:'Fraunces',serif; color:var(--navy); font-size:1.15rem; margin-bottom:6px;">For optional subjects — create recurring meetings</h3>
+    <p class="tool-sub" style="margin-bottom:18px;">As dedicated channels aren't available for optional subjects, create a recurring Teams meeting. If class time differs by day, schedule a separate recurring meeting for each day.</p>
+    <div class="steps">
+      <div class="step-row"><div class="step-text">Open Microsoft Teams and go to <b>Calendar</b>.</div></div>
+      <div class="step-row"><div class="step-text">Click <b>New event</b>.</div></div>
+      <div class="step-row"><div class="step-text">Enter the meeting title (e.g. <code>Class XI – Psychology</code>).</div></div>
+      <div class="step-row"><div class="step-text">Add optional-subject students as <b>Required Attendees</b>.</div></div>
+      <div class="step-row"><div class="step-text">Set the first class <b>date and time</b>.</div></div>
+      <div class="step-row"><div class="step-text">Choose the recurrence pattern (<b>Weekly</b>) and select the day(s).</div></div>
+      <div class="step-row"><div class="step-text">Specify the <b>end date</b> for the session.</div></div>
+      <div class="step-row"><div class="step-text">Ensure it is a <b>Teams Meeting</b> (add online meeting).</div></div>
+      <div class="step-row"><div class="step-text">Click <b>Send</b>.</div></div>
+      <div class="step-row"><div class="step-text">Students receive one invitation and join every class from their Teams calendar.</div></div>
+    </div>
+    <div class="note-box"><b>Important:</b> if class timing differs across days, create a separate recurring meeting for each day — e.g. Monday 8:00 AM, Wednesday 10:30 AM, and Friday 9:00 AM each get their own recurring series.</div>
+
+    <div class="two-col">
+      <div class="card">
+        <h3>Microphone &amp; Camera Setup</h3>
+        <p>Allow both when prompted. Keep them on so students can see and hear you. Mute students to remove background noise.</p>
+      </div>
+      <div class="card">
+        <h3>Managing Participants</h3>
+        <p>Click <b>Controls</b> in the meeting toolbar for: mute all students, chat permission, present permission, and camera/unmute control.</p>
+      </div>
+    </div>
+
+    <div class="note-box">🔒 <b>Lobby is ON by default</b> — students wait before entering the class. Check the People panel and click <b>Admit</b> to let them in. Do not disable the lobby — it keeps unwanted participants out.</div>
+  </section>
+
+  <!-- ================= CANVA CODE ================= -->
+  <section class="tool canva" id="canva">
+    <div class="tool-head">
+      <span class="tool-kicker">03 · Create, no code needed</span>
+    </div>
+    <h2 class="tool-title">Canva Code</h2>
+    <p class="tool-sub">Not every student learns the same way. Differentiate, simplify, empower — build interactive learning tools with Canva AI, no coding required.</p>
+
+    <div class="steps">
+      <div class="step-row"><div class="step-text">On the Canva Home page, go to the search box and select <b>Canva AI</b>.</div></div>
+      <div class="step-row"><div class="step-text">Select <b>Code for me</b>.</div></div>
+      <div class="step-row"><div class="step-text">Type your prompt, or explore the ready-made prompts to see what's possible.</div></div>
+      <div class="step-row"><div class="step-text">All your chats are saved — return anytime to review or update.</div></div>
+    </div>
+
+    <div class="prompt-recipe">
+      <h3 style="margin:0 0 4px; color:var(--canva-2); font-family:'Fraunces',serif;">Structure your prompt like this</h3>
+      <p style="margin:0; font-size:0.9rem; color:var(--ink-soft);">Getting the format right can be tricky — use this simple recipe for the best results.</p>
+      <div class="chip-row">
+        <div class="chip"><b>1. What to create</b>"Create a timer for my year 5 classroom."</div>
+        <div class="chip"><b>2. What it should do</b>"Have confetti rain down at the timer's end. Make sure it is also accessible."</div>
+        <div class="chip"><b>3. Style</b>"Include the colors blue, yellow, and white. Make it feel like a cartoon."</div>
+      </div>
+    </div>
+
+    <div class="grid">
+      <div class="card"><h3>Once your widget is ready</h3><p>Insert it into a Doc, Presentation, Website, or Whiteboard to use in your lesson — easy for students and fellow educators to interact with.</p></div>
+      <div class="card"><h3>Share it anywhere</h3><p>The code adapts for websites, documents, and presentations. Publish directly with a URL, or generate shareable links for collaboration.</p></div>
+    </div>
+
+    <div class="resource">
+      <div class="qr">▦</div>
+      <div class="info">
+        <h4>The Prompt Drawer</h4>
+        <p>54 ready-to-use Canva Code prompts, sorted by subject — English, Hindi, Mathematics, Science, Social Science, Performing Arts, Creative Arts, Sport/Wellbeing.</p>
+        <a href="https://cslibre.github.io/ccprompts/" target="_blank" rel="noopener">cslibre.github.io/ccprompts</a>
+      </div>
+    </div>
+
+    <div class="resource">
+      <div class="qr">▦</div>
+      <div class="info">
+        <h4>Classroom Widgets Collection</h4>
+        <p>Bring learning to life with interactive elements — powered by Canva Code.</p>
+        <a href="https://www.canva.com/collections/classroom-widgets" target="_blank" rel="noopener">canva.com/collections/classroom-widgets</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= CHECKLISTS ================= -->
+  <section class="checklist" id="checklists">
+    <div class="tool-head">
+      <span class="tool-kicker" style="background:var(--cream); color:var(--navy); border:1px solid var(--line);">Before next week</span>
+    </div>
+    <h2 class="tool-title" style="color:var(--navy);">Quick reference checklists</h2>
+    <p class="tool-sub">OneNote isn't a better Word — it's the workspace where your other tools' outputs live together: tagged, searched, and shared. Try one thing from each list this week.</p>
+
+    <div class="check-grid">
+      <div class="check-card cn">
+        <div class="head">OneNote — try this week</div>
+        <ul>
+          <li>Set up one Class Notebook for a class you teach</li>
+          <li>Build a section group per unit, sections per topic, pages with subpages</li>
+          <li>Post one handout in the Content Library so every student gets their own editable copy</li>
+          <li>Create one custom tag and check the Tag Summary page</li>
+          <li>Try Immersive Reader or Dictate on a page</li>
+        </ul>
+      </div>
+      <div class="check-card tm">
+        <div class="head">Teams — quick checklist</div>
+        <ul>
+          <li>Sign in with your school Outlook email</li>
+          <li>Select the correct class team &amp; subject channel</li>
+          <li>Click "Meet Now" to start (or join from Calendar)</li>
+          <li>Allow microphone &amp; camera permissions</li>
+          <li>Keep camera &amp; mic on throughout the class</li>
+          <li>Mute all students when starting the lesson</li>
+          <li>Admit students from the lobby before class begins</li>
+          <li>Add student attendees when scheduling elective meetings</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="thanks">Thank you!</div>
+  <p>Questions? Reach out anytime — let's walk through your first notebook together.</p>
+  <p style="margin-top:18px; opacity:0.6;">Mayo College Girls' School, Ajmer &nbsp;·&nbsp; Digital Tools Workshop &nbsp;·&nbsp; July 9, 2026</p>
+</footer>
+
+<script>
+  const tabs = document.querySelectorAll('nav.tabs a');
+  const sections = document.querySelectorAll('section[id]');
+
+  tabs.forEach(tab => {
+    tab.addEventListener('click', (e) => {
+      e.preventDefault();
+      const targetId = tab.getAttribute('href').slice(1);
+      const targetEl = document.getElementById(targetId);
+      if(targetEl){
+        targetEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+      tabs.forEach(t => t.classList.remove('active'));
+      tab.classList.add('active');
+    });
+  });
+
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if(entry.isIntersecting){
+        const id = entry.target.getAttribute('id');
+        tabs.forEach(t => {
+          t.classList.toggle('active', t.getAttribute('href') === '#' + id);
+        });
+      }
+    });
+  }, { rootMargin: '-40% 0px -55% 0px' });
+
+  sections.forEach(sec => observer.observe(sec));
+</script>
+
+</body>
+</html>
